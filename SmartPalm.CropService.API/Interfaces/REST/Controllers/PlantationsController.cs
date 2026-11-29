@@ -28,9 +28,11 @@ public class PlantationsController(
     }
 
     [HttpGet]
-    [Authorize(Roles = "PalmGrower")]
+    [Authorize(Roles = "Administrator,PalmGrower")]
     public async Task<ActionResult<IReadOnlyList<PlantationResponse>>> GetMyPlantations(CancellationToken cancellationToken) =>
-        Ok(await queryService.ListMineAsync(User.RequiredUserId(), cancellationToken));
+        Ok(User.IsInRole("Administrator")
+            ? await queryService.ListAllAsync(cancellationToken)
+            : await queryService.ListMineAsync(User.RequiredUserId(), cancellationToken));
 
     [HttpGet("{plantationId:long}")]
     public async Task<ActionResult<PlantationDetailResponse>> GetPlantationById(long plantationId, CancellationToken cancellationToken)
