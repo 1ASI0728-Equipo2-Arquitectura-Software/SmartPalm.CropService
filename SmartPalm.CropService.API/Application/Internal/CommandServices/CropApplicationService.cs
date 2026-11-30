@@ -41,6 +41,20 @@ public class CropCommandService(
         return Map(plantation);
     }
 
+    public async Task<bool> DeleteAsync(
+        DeletePlantationCommand command,
+        CancellationToken cancellationToken)
+    {
+        return await unitOfWork.ExecuteAsync(async transactionToken =>
+        {
+            var plantation = await plantations.GetAsync(command.PlantationId, transactionToken);
+            if (plantation is null) return false;
+            plantations.Remove(plantation);
+            await unitOfWork.SaveChangesAsync(transactionToken);
+            return true;
+        }, cancellationToken);
+    }
+
     public async Task<SectorResponse> AssignSectorAsync(
         AssignSectorCommand command,
         CancellationToken cancellationToken)

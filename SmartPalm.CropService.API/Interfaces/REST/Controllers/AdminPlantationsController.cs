@@ -42,4 +42,10 @@ public class AdminPlantationsController(
         await commandService.RemoveSectorAsync(new RemoveSectorCommand(plantationId, sectorId), cancellationToken);
         return Ok(new { message = "Sector removed." });
     }
+
+    [HttpDelete("{plantationId:long}")]
+    public async Task<IActionResult> DeletePlantation(long plantationId, CancellationToken cancellationToken) =>
+        await commandService.DeleteAsync(new DeletePlantationCommand(plantationId), cancellationToken)
+            ? NoContent()
+            : NotFound(new { message = "Plantation not found." });
 }
