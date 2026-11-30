@@ -9,6 +9,16 @@ internal class PlantationRepository(CropDbContext context) : IPlantationReposito
     public async Task AddAsync(Plantation plantation, CancellationToken cancellationToken) =>
         await context.Plantations.AddAsync(plantation, cancellationToken);
 
+    public void Remove(Plantation plantation)
+    {
+        var relatedAffiliations = context.Affiliations
+            .Where(value => value.PlantationId == plantation.Id)
+            .ToArray();
+        if (relatedAffiliations.Length > 0)
+            context.Affiliations.RemoveRange(relatedAffiliations);
+        context.Plantations.Remove(plantation);
+    }
+
     public Task<Plantation?> GetAsync(long id, CancellationToken cancellationToken) =>
         context.Plantations.Include(value => value.Sectors)
             .SingleOrDefaultAsync(value => value.Id == id, cancellationToken);
