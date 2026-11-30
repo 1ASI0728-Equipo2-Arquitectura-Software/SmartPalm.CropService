@@ -98,7 +98,16 @@ public class CropCommandService(
         var existing = await affiliations.FindAsync(command.AgronomistId, command.PlantationId, cancellationToken);
         if (existing is not null && existing.IsActive) return Map(existing);
         if (existing is not null)
-            throw new InvalidOperationException("A detached affiliation must be recreated by an explicit invitation workflow.");
+        {
+            return await unitOfWork.ExecuteAsync(async transactionToken =>
+            {
+                existing.Reactivate();
+                events.Enqueue("crop.agronomist-affiliated.v1", new AgronomistAffiliatedIntegrationEvent(
+                    existing.Id, existing.AgronomistId, existing.PlantationId, DateTime.UtcNow));
+                await unitOfWork.SaveChangesAsync(transactionToken);
+                return Map(existing);
+            }, cancellationToken);
+        }
 
         return await unitOfWork.ExecuteAsync(async transactionToken =>
         {
