@@ -25,4 +25,10 @@ public class AgronomistAffiliation
         if (DetachedAt.HasValue) throw new InvalidOperationException("Affiliation is already detached.");
         DetachedAt = DateTime.UtcNow;
     }
+
+    public void Reactivate()
+    {
+        DetachedAt = null;
+        AffiliatedAt = DateTime.UtcNow;
+    }
 }
